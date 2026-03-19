@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student ID Card - {{ student.get_full_name }}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'students/style.css' %}">
+    <style>
+        @media print {
+            .no-print { display: none; }
+            .id-card { page-break-after: always; }
+        }
+        
+        /* Password Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 300px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .modal-content input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        .modal-content .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .error-message {
+            color: red;
+            font-size: 14px;
+            margin-bottom: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="no-print">
+            <a href="{% url 'students:student_list' %}" class="btn btn-back">Back to List</a>
+            <button onclick="window.print()" class="btn btn-primary">Print ID Card</button>
+            <button onclick="showPasswordModal()" class="btn btn-view">More Details</button>
+        </div>
+        
+        <!-- Password Modal -->
+        <div id="passwordModal" class="modal">
+            <div class="modal-content">
+                <h3>Enter Password</h3>
+                <p class="error-message" id="errorMessage">Incorrect password. Please try again.</p>
+                <input type="password" id="passwordInput" placeholder="Enter password">
+                <div class="btn-group">
+                    <button onclick="verifyPassword()" class="btn btn-primary">Submit</button>
+                    <button onclick="closeModal()" class="btn btn-back">Cancel</button>
+                </div>
+            </div>
+        </div>
+        
+        <script>
+            const studentId = "{{ student.pk|escapejs }}";
+            const correctPassword = 'admin123';
+            
+            function showPasswordModal() {
+                document.getElementById('passwordModal').style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+                document.getElementById('errorMessage').style.display = 'none';
+                document.getElementById('passwordInput').focus();
+            }
+            
+            function closeModal() {
+                document.getElementById('passwordModal').style.display = 'none';
+            }
+            
+            function verifyPassword() {
+                const password = document.getElementById('passwordInput').value;
+                if (password === correctPassword) {
+                    window.location.href = '/student/' + studentId + '/report/';
+                } else {
+                    document.getElementById('errorMessage').style.display = 'block';
+                }
+            }
+            
+            // Allow pressing Enter to submit
+            document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    verifyPassword();
+                }
+            });
+            
+            // Close modal when clicking outside
+            window.onclick = function(event) {
+                if (event.target == document.getElementById('passwordModal')) {
+                    closeModal();
+                }
+            }
+        </script>
+        
+        <div class="id-card {% if student.level_type == 'olevel' %}olevel-card{% else %}alevel-card{% endif %}">
+            <div class="card-header {% if student.level_type == 'olevel' %}olevel-header{% else %}alevel-header{% endif %}">
+                <h1>School Management System</h1>
+                <p>{% if student.level_type == 'olevel' %}O-Level Student ID{% else %}A-Level Student ID{% endif %}</p>
+            </div>
+            
+            <div class="card-body">
+                <div class="card-photo">
+                    {% if student.photo %}
+                    <img src="{{ student.photo.url }}" alt="{{ student.get_full_name }}">
+                    {% else %}
+                    <div class="placeholder-photo">No Photo</div>
+                    {% endif %}
+                </div>
+                
+                <div class="card-info">
+                    <h2>{{ student.get_full_name }}</h2>
+                    <p class="card-id"><strong>Student ID:</strong> {{ student.student_id }}</p>
+                    <p class="card-grade"><strong>Level Type:</strong> {{ student.get_level_type_display }}</p>
+                    <p class="card-grade"><strong>Class:</strong> {{ student.get_level_display_name }}</p>
+                    {% if student.section %}
+                    <p class="card-grade"><strong>Section:</strong> {{ student.get_section_display_name }}</p>
+                    {% endif %}
+                    <p class="card-email">{{ student.email }}</p>
+                </div>
+            </div>
+            
+            <div class="card-footer">
+                <div class="qr-container">
+                    {% if qr_code %}
+                    <img src="{{ qr_code }}" alt="QR Code" class="qr-code">
+                    {% endif %}
+                </div>
+                <p class="valid-date">Valid from: {{ student.enrolled_date }}</p>
+                <div class="no-print" style="margin-top: 15px;">
+                    <button onclick="showPasswordModal()" class="btn btn-primary" style="font-size: 12px;">More Details</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

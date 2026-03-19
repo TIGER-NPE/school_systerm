@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan QR Code - School System</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'students/style.css' %}">
+    <style>
+        .scan-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .scan-form {
+            margin-top: 20px;
+        }
+        .scan-form input {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .scan-form button {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .scan-form button:hover {
+            background: #2980b9;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+        }
+        .result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+        .student-info {
+            margin-top: 15px;
+        }
+        .student-info p {
+            margin: 10px 0;
+        }
+        .nav-links {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>School Management System</h1>
+            <a href="{% url 'students:student_list' %}" class="btn btn-back">Back to List</a>
+        </header>
+        
+        <div class="scan-container">
+            <h2>Scan Student QR Code</h2>
+            <p>Enter the student ID to look up the student:</p>
+            
+            <form method="post" class="scan-form">
+                {% csrf_token %}
+                <input type="text" name="student_id" placeholder="Enter Student ID" required>
+                <button type="submit">Look Up Student</button>
+            </form>
+            
+            {% if student %}
+            <div class="result success">
+                <h3>✓ Student Found!</h3>
+                <div class="student-info">
+                    <p><strong>Name:</strong> {{ student.get_full_name }}</p>
+                    <p><strong>Student ID:</strong> {{ student.student_id }}</p>
+                    <p><strong>Grade:</strong> {{ student.grade }}</p>
+                    <p><strong>Email:</strong> {{ student.email }}</p>
+                </div>
+                <div class="nav-links">
+                    <a href="{% url 'students:student_detail' student.pk %}" class="btn btn-primary">View Details</a>
+                    <a href="{% url 'students:student_card' student.pk %}" class="btn btn-card">View ID Card</a>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if error %}
+            <div class="result error">
+                <h3>✗ Student Not Found</h3>
+                <p>{{ error }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

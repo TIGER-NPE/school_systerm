@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ student.get_full_name }} - School System</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'students/style.css' %}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>School Management System</h1>
+            <a href="{% url 'students:student_list' %}" class="btn btn-back">Back to List</a>
+        </header>
+        
+        <div class="student-detail">
+            <div class="profile-section">
+                {% if student.photo %}
+                <img src="{{ student.photo.url }}" alt="{{ student.get_full_name }}" class="profile-photo">
+                {% else %}
+                <div class="profile-photo placeholder">No Photo</div>
+                {% endif %}
+                
+                <h2>{{ student.get_full_name }}</h2>
+                <p class="student-id">ID: {{ student.student_id }}</p>
+            </div>
+            
+            <div class="info-section">
+                <div class="info-group">
+                    <label>Email:</label>
+                    <span>{{ student.email }}</span>
+                </div>
+                
+                {% if student.phone %}
+                <div class="info-group">
+                    <label>Phone:</label>
+                    <span>{{ student.phone }}</span>
+                </div>
+                {% endif %}
+                
+                {% if student.date_of_birth %}
+                <div class="info-group">
+                    <label>Date of Birth:</label>
+                    <span>{{ student.date_of_birth }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="info-group">
+                    <label>Level Type:</label>
+                    <span>{{ student.get_level_type_display }}</span>
+                </div>
+                
+                <div class="info-group">
+                    <label>Class:</label>
+                    <span>{{ student.get_level_display_name }}</span>
+                </div>
+                
+                <div class="info-group">
+                    <label>Section/Stream:</label>
+                    <span>{{ student.get_section_display_name }}</span>
+                </div>
+                
+                <div class="info-group">
+                    <label>Enrolled Date:</label>
+                    <span>{{ student.enrolled_date }}</span>
+                </div>
+                
+                {% if student.address %}
+                <div class="info-group">
+                    <label>Address:</label>
+                    <span>{{ student.address }}</span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="qr-section">
+                <h3>Student QR Code</h3>
+                {% if qr_code %}
+                <img src="{{ qr_code }}" alt="QR Code" class="qr-code">
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="actions">
+            <a href="{% url 'students:student_card' student.pk %}" class="btn btn-primary">View ID Card</a>
+        </div>
+    </div>
+</body>
+</html>
